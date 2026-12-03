@@ -1,0 +1,25 @@
+meta {
+  name: Grafana data sources
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{grafanaUrl}}/api/datasources
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{grafanaUser}}
+  password: {{grafanaPassword}}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("Prometheus is provisioned (Loki and Tempo come in Steps 4-5)", function () {
+    expect(res.body.map((d) => d.type)).to.include("prometheus");
+  });
+}

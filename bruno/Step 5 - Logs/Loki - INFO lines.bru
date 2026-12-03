@@ -1,0 +1,31 @@
+meta {
+  name: Loki - INFO lines
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{lokiUrl}}/loki/api/v1/query_range
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // the query goes in the URL, encoded
+  const params = { query: '{service="listings-api", level="INFO"}', limit: '1', direction: 'backward' };
+  req.setUrl(req.getUrl() + "?" + Object.entries(params).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&"));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("at least one line", function () {
+    const lines = res.body.data.result.flatMap((s) => s.values.map((v) => v[1]));
+    expect(lines.length).to.be.above(0);
+  });
+}
+
+docs {
+  LogQL: `{service="listings-api", level="INFO"}` (the same query in Grafana, *Explore*, data source Loki).
+}

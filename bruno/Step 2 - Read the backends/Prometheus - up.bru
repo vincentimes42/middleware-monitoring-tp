@@ -1,0 +1,31 @@
+meta {
+  name: Prometheus - up
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{prometheusUrl}}/api/v1/query
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // the query goes in the URL, encoded
+  const params = { query: 'up' };
+  req.setUrl(req.getUrl() + "?" + Object.entries(params).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&"));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the prometheus job scrapes itself: up 1", function () {
+    const r = res.body.data.result;
+    expect(r.some((s) => s.metric.job === "prometheus" && s.value[1] === "1")).to.equal(true);
+  });
+}
+
+docs {
+  PromQL: `up` (the same query in Grafana, *Explore*, data source Prometheus).
+}

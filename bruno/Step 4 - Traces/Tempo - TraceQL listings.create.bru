@@ -1,0 +1,36 @@
+meta {
+  name: Tempo - TraceQL listings.create
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{tempoUrl}}/api/search
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const now = Math.floor(Date.now() / 1000);
+
+  // the query goes in the URL, encoded
+  const params = { q: '{name="listings.create"}', start: String(now - 600), end: String(now), limit: "1" };
+  req.setUrl(req.getUrl() + "?" + Object.entries(params).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&"));
+}
+
+script:post-response {
+  if (res.body.traces && res.body.traces[0]) bru.setVar("traceId", res.body.traces[0].traceID);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("a trace contains the span listings.create", function () {
+    expect(res.body.traces.length).to.be.above(0);
+  });
+}
+
+docs {
+  TraceQL: `{name="listings.create"}` (the same query in Grafana, *Explore*, data source Tempo).
+}

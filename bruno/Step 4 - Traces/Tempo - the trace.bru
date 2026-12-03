@@ -1,0 +1,20 @@
+meta {
+  name: Tempo - the trace
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{tempoUrl}}/api/traces/{{traceId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("its spans include listings.create", function () {
+    expect(JSON.stringify(res.body)).to.contain('"name":"listings.create"');
+  });
+}

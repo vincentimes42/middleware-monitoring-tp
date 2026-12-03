@@ -1,0 +1,34 @@
+meta {
+  name: Prometheus - requests of the app
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{prometheusUrl}}/api/v1/query
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // the app is scraped every 10 s
+  await bru.sleep(15000);
+
+  // the query goes in the URL, encoded
+  const params = { query: 'sum(http_server_requests_seconds_count{service="listings-api"})' };
+  req.setUrl(req.getUrl() + "?" + Object.entries(params).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&"));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("a count above 0", function () {
+    const r = res.body.data.result;
+    expect(Number(r[0].value[1])).to.be.above(0);
+  });
+}
+
+docs {
+  PromQL: `sum(http_server_requests_seconds_count{service="listings-api"})` (the same query in Grafana, *Explore*, data source Prometheus).
+}

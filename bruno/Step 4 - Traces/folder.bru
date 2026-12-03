@@ -1,0 +1,11 @@
+meta {
+  name: Step 4 - Traces
+  seq: 5
+}
+
+docs {
+  Step 4: a `POST /listings` is a trace in Tempo, with the explicit span
+  `listings.create`. Run `Setup - account` first. The search waits 10 s: the
+  Collector sends spans in batches. Each Prometheus scrape is a trace too
+  (`http get /actuator/prometheus`).
+}

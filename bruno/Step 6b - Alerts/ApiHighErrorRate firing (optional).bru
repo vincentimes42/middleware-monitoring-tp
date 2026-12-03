@@ -1,0 +1,23 @@
+meta {
+  name: ApiHighErrorRate firing (optional)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{prometheusUrl}}/api/v1/rules
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("ApiHighErrorRate is firing", function () {
+    const rules = res.body.data.groups.flatMap((g) => g.rules);
+    const r = rules.find((x) => x.name === "ApiHighErrorRate");
+    expect(r, "no rule ApiHighErrorRate").to.exist;
+    expect(r.state).to.equal("firing");
+  });
+}

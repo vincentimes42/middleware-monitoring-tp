@@ -1,0 +1,17 @@
+meta {
+  name: Reload Alloy
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{alloyUrl}}/-/reload
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200: config.alloy reloaded", function () {
+    expect(res.status).to.equal(200);
+  });
+}

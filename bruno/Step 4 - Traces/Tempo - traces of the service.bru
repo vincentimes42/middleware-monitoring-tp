@@ -1,0 +1,32 @@
+meta {
+  name: Tempo - traces of the service
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{tempoUrl}}/api/search
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // the batch is flushed after a few seconds
+  await bru.sleep(10000);
+
+  const now = Math.floor(Date.now() / 1000);
+
+  // the query goes in the URL, encoded
+  const params = { tags: "service.name=listings-api", start: String(now - 600), end: String(now), limit: "20" };
+  req.setUrl(req.getUrl() + "?" + Object.entries(params).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&"));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("traces of listings-api in the last 10 min", function () {
+    expect(res.body.traces.length).to.be.above(0);
+    expect(res.body.traces[0].rootServiceName).to.equal("listings-api");
+  });
+}

@@ -1,0 +1,18 @@
+auth {
+  mode: none
+}
+
+docs {
+  # Monitoring TP - verification requests
+
+  The requests read the backends directly (Prometheus, Loki, Tempo, Alloy,
+  Grafana): a test is a fact the step must make true. A query request shows
+  its PromQL / LogQL / TraceQL in its *Docs* tab: run the same in Grafana,
+  *Explore*, to see the data.
+  1. Select the environment `local` (top right).
+  2. Steps 1 and 2 need no app. From Step 3 on, run `Setup - account` once
+     per fresh database (alice creates listings).
+  3. Run the folder of the step you are verifying: every test must be green.
+  Some requests wait 10-15 s before sending: the scrape interval and the
+  span batches.
+}

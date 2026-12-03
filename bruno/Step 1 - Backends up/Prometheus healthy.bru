@@ -1,0 +1,17 @@
+meta {
+  name: Prometheus healthy
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{prometheusUrl}}/-/healthy
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

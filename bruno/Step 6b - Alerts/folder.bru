@@ -1,0 +1,11 @@
+meta {
+  name: Step 6b - Alerts
+  seq: 9
+}
+
+docs {
+  Step 6b: the three rules of `prometheus/rules.yml` are loaded, and one is
+  seen firing. `ApiDown firing` is sent after the app has been stopped
+  (docs/verification.md §4): `pending` first, `firing` after `for:`; send it
+  again every 20 s, 3 min at most.
+}

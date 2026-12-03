@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Monitoring TP - observability stack",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}
