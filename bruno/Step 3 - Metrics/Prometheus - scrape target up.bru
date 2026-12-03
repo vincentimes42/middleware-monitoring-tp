@@ -1,0 +1,32 @@
+meta {
+  name: Prometheus - scrape target up
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{prometheusUrl}}/api/v1/query
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // the query goes in the URL, encoded
+  const params = { query: 'up{job="listings-api"}' };
+  req.setUrl(req.getUrl() + "?" + Object.entries(params).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&"));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("up 1", function () {
+    const r = res.body.data.result;
+    expect(r.length, "no listings-api job").to.be.above(0);
+    expect(r[0].value[1]).to.equal("1");
+  });
+}
+
+docs {
+  PromQL: `up{job="listings-api"}` (the same query in Grafana, *Explore*, data source Prometheus).
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Rules loaded
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{prometheusUrl}}/api/v1/rules
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("ApiDown, ApiHighErrorRate, ApiSlow are alerting rules", function () {
+    const rules = res.body.data.groups.flatMap((g) => g.rules);
+    expect(rules.filter((r) => r.type === "alerting").map((r) => r.name)).to.include.members(["ApiDown", "ApiHighErrorRate", "ApiSlow"]);
+  });
+}

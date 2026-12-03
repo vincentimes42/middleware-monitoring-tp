@@ -1,0 +1,35 @@
+meta {
+  name: The dashboard - five panels, three data sources
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{grafanaUrl}}/api/dashboards/uid/{{dashboardUid}}
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{grafanaUser}}
+  password: {{grafanaPassword}}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("five panels or more", function () {
+    const panels = res.body.dashboard.panels.flatMap((p) => p.panels ? p.panels : [p]).filter((p) => p.type !== "row");
+    expect(panels.length).to.be.at.least(5);
+  });
+  test("Prometheus, Loki and Tempo panels", function () {
+    const types = res.body.dashboard.panels.flatMap((p) => p.panels ? p.panels : [p])
+      .flatMap((p) => [p.datasource, ...(p.targets || []).map((t) => t.datasource)]).filter(Boolean).map((d) => d.type);
+    expect(types).to.include.members(["prometheus", "loki", "tempo"]);
+  });
+}
+
+docs {
+  Each panel still needs data after real traffic: that is the screenshot of the team README.
+}

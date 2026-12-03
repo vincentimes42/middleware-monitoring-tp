@@ -1,0 +1,36 @@
+meta {
+  name: App metrics before
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{appUrl}}/actuator/prometheus
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("creationsBefore", res.body.split("\n").filter((l) => l.startsWith("listings_creations_total")).reduce((a, l) => a + Number(l.split(" ").pop()), 0));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("text exposition format", function () {
+    expect(res.body).to.contain("# TYPE");
+  });
+  test("http_server_requests_seconds count, sum and bucket", function () {
+    expect(res.body).to.match(/^http_server_requests_seconds_count\{/m);
+    expect(res.body).to.match(/^http_server_requests_seconds_sum\{/m);
+    expect(res.body).to.match(/^http_server_requests_seconds_bucket\{/m);
+  });
+  test("application label listings", function () {
+    expect(res.body).to.contain('application="listings"');
+  });
+}
+
+docs {
+  The first `_bucket` lines of the output belong to `http_server_requests_active_seconds` (requests in flight): the test looks for `http_server_requests_seconds_bucket`.
+}

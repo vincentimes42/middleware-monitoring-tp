@@ -1,0 +1,42 @@
+meta {
+  name: Loki - lines of the app
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{lokiUrl}}/loki/api/v1/query_range
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  // the query goes in the URL, encoded
+  const params = { query: '{service="listings-api"}', limit: '100', direction: 'backward' };
+  req.setUrl(req.getUrl() + "?" + Object.entries(params).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&"));
+}
+
+script:post-response {
+  // Spring Boot writes [<traceId>-<spanId>] in each line of a traced request
+  const m = res.body.data.result.flatMap((s) => s.values.map((v) => v[1]))
+    .map((l) => l.match(/\[([0-9a-f]{32})-[0-9a-f]{16}\]/)).find(Boolean);
+  if (m) bru.setVar("logTraceId", m[1]);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("at least one stream, with the labels of the Alloy pipeline", function () {
+    const r = res.body.data.result;
+    expect(r.length).to.be.above(0);
+    expect(r.some((s) => "filename" in s.stream || "job" in s.stream)).to.equal(true);
+  });
+  test("a line carries a trace id", function () {
+    expect(bru.getVar("logTraceId"), "no [traceId-spanId] in the last 100 lines").to.be.a("string");
+  });
+}
+
+docs {
+  LogQL: `{service="listings-api"}` (the same query in Grafana, *Explore*, data source Loki).
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Tempo - the trace of a log line
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{tempoUrl}}/api/traces/{{logTraceId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200: the trace_id of the log line resolves in Tempo", function () {
+    expect(res.status).to.equal(200);
+  });
+}

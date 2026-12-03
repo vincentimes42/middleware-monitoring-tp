@@ -1,0 +1,17 @@
+meta {
+  name: Tempo ready
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{tempoUrl}}/ready
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

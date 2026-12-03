@@ -1,0 +1,25 @@
+meta {
+  name: Collector accepts OTLP-HTTP
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{collectorUrl}}/v1/traces
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("status code 200: an empty batch is accepted", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  `GET /` on the Collector answers 404: that is normal.
+}

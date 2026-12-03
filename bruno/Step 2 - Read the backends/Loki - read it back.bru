@@ -1,0 +1,33 @@
+meta {
+  name: Loki - read it back
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{lokiUrl}}/loki/api/v1/query_range
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  await bru.sleep(2000);
+
+  // the query goes in the URL, encoded
+  const params = { query: '{service="step2-sanity"}', limit: '10', direction: 'backward' };
+  req.setUrl(req.getUrl() + "?" + Object.entries(params).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&"));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the pushed line", function () {
+    const lines = res.body.data.result.flatMap((s) => s.values.map((v) => v[1]));
+    expect(lines).to.include("TP2 Step 2 sanity line");
+  });
+}
+
+docs {
+  LogQL: `{service="step2-sanity"}` (the same query in Grafana, *Explore*, data source Loki).
+}

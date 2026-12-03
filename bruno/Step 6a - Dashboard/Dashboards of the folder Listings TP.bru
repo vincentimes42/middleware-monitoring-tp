@@ -1,0 +1,30 @@
+meta {
+  name: Dashboards of the folder Listings TP
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{grafanaUrl}}/api/search?type=dash-db
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{grafanaUser}}
+  password: {{grafanaPassword}}
+}
+
+script:post-response {
+  const d = res.body.find((x) => x.folderTitle === "Listings TP");
+  if (d) bru.setVar("dashboardUid", d.uid);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("a dashboard in the folder Listings TP", function () {
+    expect(res.body.some((x) => x.folderTitle === "Listings TP")).to.equal(true);
+  });
+}

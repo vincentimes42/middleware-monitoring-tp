@@ -1,0 +1,17 @@
+meta {
+  name: Reload Prometheus
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{prometheusUrl}}/-/reload
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200: prometheus.yml and rules.yml reloaded", function () {
+    expect(res.status).to.equal(200);
+  });
+}

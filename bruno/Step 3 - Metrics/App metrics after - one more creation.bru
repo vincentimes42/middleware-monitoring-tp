@@ -1,0 +1,20 @@
+meta {
+  name: App metrics after - one more creation
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{appUrl}}/actuator/prometheus
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("listings_creations_total +1", function () {
+    expect(res.body.split("\n").filter((l) => l.startsWith("listings_creations_total")).reduce((a, l) => a + Number(l.split(" ").pop()), 0)).to.equal(bru.getVar("creationsBefore") + 1);
+  });
+}

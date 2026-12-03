@@ -107,8 +107,11 @@ docker compose up -d
 docker compose ps          # all 6 up + healthy
 ```
 
-Backend readiness + Grafana/Prometheus/Loki/Tempo URLs are checked in
-[`docs/verification.md` §1](docs/verification.md).
+Backend readiness is checked by the **Bruno** collection of this repo
+(`bruno/`; install Bruno as in the TP1 README, "Verification tools"): open
+it, select the environment `local`, run `Step 1 - Backends up`. The folder of
+each step and the queries for Grafana *Explore*:
+[`docs/verification.md`](docs/verification.md).
 
 At this point the stack is **empty**: the three pipelines are **scaffolds**
 you complete in Steps 3-6 (see `exercise.md`).
@@ -154,7 +157,8 @@ monitoring/
 ├── loki/loki-config.yaml     # store (fixed) — file storage
 ├── tempo/tempo.yaml          # store (fixed) — file storage + OTLP receiver
 ├── docs/primer.md            # observability, the six services, what not to do
-├── docs/verification.md      # live per-pillar check + copy-paste curl
+├── bruno/                    # Bruno collection: one folder per step (backend APIs)
+├── docs/verification.md      # folder per step, Explore queries, error / alert drills
 ├── README.md                 # this file
 └── exercise.md               # the statement (core 1-6 + bonus 7-8 + delivery 9)
 ```

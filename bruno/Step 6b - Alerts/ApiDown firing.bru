@@ -1,0 +1,23 @@
+meta {
+  name: ApiDown firing
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{prometheusUrl}}/api/v1/rules
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("ApiDown is firing", function () {
+    const rules = res.body.data.groups.flatMap((g) => g.rules);
+    const r = rules.find((x) => x.name === "ApiDown");
+    expect(r, "no rule ApiDown").to.exist;
+    expect(r.state).to.equal("firing");
+  });
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Loki - push one line
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{lokiUrl}}/loki/api/v1/push
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  // a timestamp in nanoseconds, now (Loki refuses entries older than one week)
+  req.setBody({ streams: [{ stream: { service: "step2-sanity", level: "INFO" },
+    values: [[String(Date.now()) + "000000", "TP2 Step 2 sanity line"]] }] });
+}
+
+tests {
+  test("status code 204", function () {
+    expect(res.status).to.equal(204);
+  });
+}

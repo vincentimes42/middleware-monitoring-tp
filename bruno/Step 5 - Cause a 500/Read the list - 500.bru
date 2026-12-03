@@ -1,0 +1,17 @@
+meta {
+  name: Read the list - 500
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{appUrl}}/listings
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 500: the database is down: an unexpected error, logged at ERROR", function () {
+    expect(res.status).to.equal(500);
+  });
+}

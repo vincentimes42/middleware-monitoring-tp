@@ -1,0 +1,21 @@
+meta {
+  name: Alloy components healthy
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{alloyUrl}}/api/v0/web/components
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("every component of the pipeline is healthy", function () {
+    const bad = res.body.filter((c) => c.health.state !== "healthy").map((c) => c.localID);
+    expect(bad).to.eql([]);
+  });
+}

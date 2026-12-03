@@ -1,0 +1,17 @@
+meta {
+  name: Alloy ready
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{alloyUrl}}/-/ready
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

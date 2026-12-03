@@ -13,9 +13,9 @@ definition of done: **data you can show in a backend**, not a Java test.
 
 | Level | What you assert | How |
 |---|---|---|
-| **Query** | a PromQL / TraceQL / LogQL expression returns the expected data | the `curl` of [`docs/verification.md`](docs/verification.md) |
+| **Query** | a PromQL / TraceQL / LogQL expression returns the expected data | the Bruno folder of the step (the backend APIs), and the same query in Grafana *Explore* |
 | **Panel** | a Grafana panel renders a sensible value after real traffic | screenshot + the panel query string |
-| **Alert** | a Prometheus rule **fires** under the condition you built | `curl :9090/api/v1/rules` shows `state: firing` |
+| **Alert** | a Prometheus rule **fires** under the condition you built | `GET :9090/api/v1/rules` shows `state: firing` (Bruno, `Step 6b - Alerts`) |
 
 Running the app is not enough: you show the *data* in the backend for the
 scenario the step names.
@@ -48,9 +48,9 @@ and configuration keys.
 | **Why this step** | the concept taught and the real problem it solves |
 | **How it fits** | which pipeline the step builds and which part you change (when several components are involved) |
 | **Build it** | the changes, grouped by repo or component, in order; the `→` line under each item says what breaks without it |
-| **Checkpoint** | a quick call to confirm a group works before starting the next one |
+| **Checkpoint** | a quick request or query to confirm a group works before starting the next one |
 | **Expected behavior** | the contract: what a query returns, what a panel shows, what an alert does |
-| **Verify** | the definition of done: the [`docs/verification.md`](docs/verification.md) section to run, plus the checks the contract cannot show |
+| **Verify** | the definition of done: the Bruno folder to run ([`docs/verification.md` §1](docs/verification.md)), plus the checks the contract cannot show |
 | **If you are stuck** | folded: open it only when blocked; pointers to the file, key, or documentation, never the full config |
 
 ---
@@ -191,7 +191,7 @@ Bonus steps are optional but count for the grade if you deliver them.
 `mon-tempo`, `mon-otel-collector`, `mon-alloy`, `mon-grafana`) are **up**
 in this repo, each answering its backend health/ready endpoint. This is the
 **bootstrap**: before any app wiring, the three backends + the collector +
-the UI are reachable, and you can prove it with a `curl`.
+the UI are reachable, and you can prove it with one Bruno folder.
 
 **Why this step** — An observability stack is six services that each can fail
 on its own. Checking each one is up *before* wiring the app means that, later,
@@ -228,12 +228,13 @@ on its own. Checking each one is up *before* wiring the app means that, later,
 
 ### Verify
 
-- [ ] [`docs/verification.md` §1](docs/verification.md): the six services are `Up` and every ready endpoint answers as in *Expected behavior*
+- [ ] `docker compose ps`: the six services are `Up`
+- [ ] Bruno, folder `Step 1 - Backends up`: every test is green
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
 
-- The exact health `curl`s: [`docs/verification.md` §1](docs/verification.md).
+- The health requests: Bruno, folder `Step 1 - Backends up` (the URL of each backend is in the request).
 - All backends answer readiness **without auth** — no login needed for these checks (only Grafana needs `admin`/`admin`).
 - `docker compose -f <compose> logs -f <service>` to watch a service start; check the port mapping if a ready endpoint times out.
 
@@ -256,10 +257,11 @@ in every later step to find out *which* side of a pipeline is broken.
 ### Build it
 
 > This step is **read-only on the backends**. You do **not** change any app
-> or config file — you **run `curl`** against the three backends (no Java, no
-> config edits).
+> or config file — you **send requests** to the three backends (Bruno folder
+> `Step 2 - Read the backends`), then run the same queries in Grafana
+> *Explore* (no Java, no config edits).
 
-1. **Query** Prometheus directly (`curl :9090/api/v1/query`) and read your own
+1. **Query** Prometheus directly (`GET :9090/api/v1/query`) and read your own
    `up` / `prometheus_...` series.
    → Prometheus scrapes itself: this is a known-good series to compare with
    when the app's series are missing in Step 3.
@@ -290,13 +292,13 @@ in every later step to find out *which* side of a pipeline is broken.
 
 ### Verify
 
-- [ ] [`docs/verification.md` §2, §3, §4](docs/verification.md) (the backend-only reads: `up`, the Tempo search, the Loki push and read-back): every result matches *Expected behavior*
+- [ ] Bruno, folder `Step 2 - Read the backends` (`up`, the Tempo search, the Loki push and read-back): every test is green
 - [ ] You can name (in your own words) the three query languages: **PromQL**, **LogQL**, **TraceQL**
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
 
-- Full copy-pasteable `curl` recipes for each backend: [`docs/verification.md`](docs/verification.md) §2, §4, §3.
+- Each request of the folder shows its query in its *Docs* tab; the same queries for Grafana *Explore*: [`docs/verification.md` §2](docs/verification.md).
 - If Loki/Tempo return an **empty `traces`/`[]`** — that is **correct**, not a failure. You are proving the **shape** of the response, not that data exists.
 
 </details>
@@ -353,18 +355,18 @@ flowchart LR
    rejected with a WARN). The `service` label comes from the scrape job
    (item 4); the same tag set in the app would be renamed `exported_service`.
 
-> **Checkpoint** — after a rebuild and one request,
-> `curl -s http://localhost:8080/actuator/prometheus | grep "^listings_creations_total"`
-> shows the counter, and
-> `curl -s http://localhost:8080/actuator/prometheus | grep -c "^http_server_requests_seconds_bucket"`
-> is above 0. (Do not stop at the first `_bucket` lines of the output: they
-> belong to `http_server_requests_active_seconds`, the requests in flight.)
+> **Checkpoint** — after a rebuild and one request, Bruno, `Step 3 - Metrics`
+> / `App metrics before`: green (the exposition has
+> `http_server_requests_seconds_bucket` lines; do not stop at the first
+> `_bucket` lines of <http://localhost:8080/actuator/prometheus>: they belong
+> to `http_server_requests_active_seconds`, the requests in flight). After a
+> `POST /listings`, the page lists `listings_creations_total`.
 
 **B. In this repo (`monitoring/`) — scrape**
 
 4. **Add** the `listings-api` **scrape job** in `prometheus/prometheus.yml`
    (the skeleton already shows the exact keys, including the `service`
-   label). **Reload** with `curl -X POST http://localhost:9090/-/reload` (or
+   label). **Reload** with Bruno, `Tools - reload` / `Reload Prometheus` (or
    `docker compose restart prometheus`).
    → Prometheus only scrapes the targets it is told about; without the job,
    the app's metrics exist but nobody stores them.
@@ -381,8 +383,7 @@ flowchart LR
 
 ### Verify
 
-- [ ] [`docs/verification.md` §2](docs/verification.md): every result matches *Expected behavior*
-- [ ] `up{job="listings-api"}` returns `1` (the scrape job works, not only the endpoint)
+- [ ] Bruno, folder `Step 3 - Metrics` (after `Setup - account`): every test is green (`up{job="listings-api"}` = `1`: the scrape job works, not only the endpoint)
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -462,9 +463,8 @@ flowchart LR
    → The Collector receives spans but drops them if no exporter is listed in
    the pipeline. Between the Collector and Tempo, gRPC on 4317 is fine.
 
-> **Checkpoint** — after a `POST /listings`,
-> `curl -s "http://localhost:3200/api/search?tags=service.name%3Dlistings-api"`
-> returns at least one trace.
+> **Checkpoint** — after a `POST /listings`, Bruno, `Step 4 - Traces` /
+> `Tempo - traces of the service`: green (at least one trace).
 
 **C. In this repo (`monitoring/`) — read in Grafana**
 
@@ -489,7 +489,7 @@ flowchart LR
 
 ### Verify
 
-- [ ] [`docs/verification.md` §3](docs/verification.md): every result matches *Expected behavior*
+- [ ] Bruno, folder `Step 4 - Traces`: every test is green
 - [ ] `grep -rn "listings.create\|nextSpan\|Tracer" "$TP1_DIR/src"` — the explicit span is in **your** code, not only the auto HTTP span
 
 <details>
@@ -498,7 +498,7 @@ flowchart LR
 - `Tracer#nextSpan().name(…)`, `start()`, `end()` in a `finally`, and `Tracer#withSpan(span)` so the log lines written inside carry its id. `@Observed` (with the `ObservedAspect`) is an alternative. Reference: <https://docs.spring.io/spring-boot/4.1/reference/actuator/tracing.html>
 - Each Prometheus scrape is an HTTP request too: expect a `http get /actuator/prometheus` trace every 10 s next to yours (filter them out with TraceQL, e.g. `name != "http get /actuator/prometheus"`).
 - If the search returns 0 traces: check the endpoint port (**4318**), the sampler (`always_on`), and the Collector pipeline's `exporters` line; then watch the Collector logs (`docker compose logs otel-collector`).
-- A TraceQL search on the span name: `curl -s "http://localhost:3200/api/search" --data-urlencode 'q={name="listings.create"}' -G`.
+- A TraceQL search on the span name: `{name="listings.create"}` in Grafana *Explore* (Tempo), or Bruno `Tempo - TraceQL listings.create`.
 
 </details>
 
@@ -569,7 +569,7 @@ flowchart TD
 > (from `$TP1_DIR`) shows lines like
 > `2026-…Z  INFO 1 --- [listings] [http-nio-8080-exec-1] [<traceId>-<spanId>] c.a.l… : …`.
 > To get an ERROR line, cause a real 500: stop the database for one request
-> (`docker compose stop listings-postgres`, `curl -m 40 localhost:8080/listings`,
+> (`docker compose stop listings-postgres`, Bruno `Step 5 - Cause a 500`,
 > `docker compose start listings-postgres`; the request waits 30 s for a
 > connection, then answers 500).
 
@@ -588,7 +588,7 @@ flowchart TD
    grafana`, or add it in the Grafana UI.
    → Needed by the logs panel of Step 6a and the trace-to-logs jump of
    Step 7.
-5. **Reload** Alloy (`curl -X POST http://localhost:12345/-/reload`), then
+5. **Reload** Alloy (Bruno, `Tools - reload` / `Reload Alloy`), then
    generate some traffic on the app.
    → Alloy reads its configuration at start or on reload; a syntax error is
    reported in the reload answer and the previous config keeps running.
@@ -604,8 +604,7 @@ flowchart TD
 
 ### Verify
 
-- [ ] [`docs/verification.md` §4](docs/verification.md): every result matches *Expected behavior*
-- [ ] The `trace_id` of a log line **resolves** in the Tempo API (Step 4)
+- [ ] Bruno, folder `Step 5 - Logs`, after the 500 of [`docs/verification.md` §3](docs/verification.md): every test is green (the `trace_id` of a log line **resolves** in the Tempo API)
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -672,7 +671,8 @@ This step is **in the Grafana UI** (no JSON committed):
 
 ### Verify
 
-- [ ] [`docs/verification.md` §5](docs/verification.md): every panel shows data after real traffic — **screenshot saved to the team README**
+- [ ] Bruno, folder `Step 6a - Dashboard`: every test is green (one dashboard in `Listings TP`, five panels over Prometheus, Loki, Tempo)
+- [ ] Every panel shows data after real traffic — **screenshot saved to the team README**
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -720,7 +720,7 @@ This step is **in this repo** (`prometheus/rules.yml`):
    `annotations.summary`.
    → Rules in a file are versioned and survive a `docker compose down`;
    `for:` is the `pending` stage: a single bad scrape never reaches `firing`.
-2. **Reload** Prometheus: `curl -X POST http://localhost:9090/-/reload` (or
+2. **Reload** Prometheus: Bruno, `Tools - reload` / `Reload Prometheus` (or
    `docker compose restart prometheus`).
    → Prometheus reads `rules.yml` at start or on reload only; an edited file
    is otherwise ignored.
@@ -738,12 +738,13 @@ This step is **in this repo** (`prometheus/rules.yml`):
     (`histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket
       {service="listings-api"}[5m])) by (le)) > 0.5 for 2m`).
 - You **prove** at least one alert **fires**: after the condition,
-  `curl :9090/api/v1/rules` shows a rule with **`state: firing`**.
+  `GET :9090/api/v1/rules` shows a rule with **`state: firing`**.
 
 ### Verify
 
-- [ ] [`docs/verification.md` §6](docs/verification.md): `ApiDown` reaches `state: firing` after `docker compose stop listings-api` (then `docker compose start listings-api`)
-- [ ] (Optional) **`ApiHighErrorRate` firing**: a real dependency failure under load — stop the database (`docker compose stop listings-postgres`) and keep requests going for ~3 min ([`docs/verification.md` §6](docs/verification.md)): every request waits for a connection, then answers 500. `ApiSlow` fires too (p95 = the 30 s wait).
+- [ ] Bruno, `Step 6b - Alerts` / `Rules loaded`: green (the three rules)
+- [ ] `ApiDown firing` green after `docker compose stop listings-api` ([`docs/verification.md` §5](docs/verification.md); then `docker compose start listings-api`)
+- [ ] (Optional) **`ApiHighErrorRate` firing**: a real dependency failure under load — stop the database (`docker compose stop listings-postgres`) and keep requests going for ~3 min ([`docs/verification.md` §5](docs/verification.md)), then `ApiHighErrorRate firing (optional)` is green: every request waits for a connection, then answers 500. `ApiSlow` fires too (p95 = the 30 s wait).
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -751,7 +752,7 @@ This step is **in this repo** (`prometheus/rules.yml`):
 - **`ApiDown` is the easiest to prove in a lab** — the *target* goes down (`docker compose stop listings-api`): `pending` first, `firing` once `for:` has elapsed. Use a short `for: 1m` (or 30 s) so the proof is not slow.
 - The three rules can share **one group** in `rules.yml`; the skeleton already shows the shape.
 - `ApiSlow` and the p95 panel need the `_bucket` series of Step 3 (percentile histogram): without them `histogram_quantile` returns nothing and the alert can never fire.
-- Full copy-pasteable walk to see each rule in `state: firing`: [`docs/verification.md` §6](docs/verification.md) (Alerts).
+- The walk to see each rule in `state: firing`: [`docs/verification.md` §5](docs/verification.md).
 
 </details>
 
@@ -928,7 +929,8 @@ follow one request through the three pillars.
 ## Appendix A - Useful endpoints
 
 All the backend URLs (PromQL, LogQL, TraceQL, Tempo search/traces, alert rules,
-Grafana) are listed run-ready in [`docs/verification.md`](docs/verification.md).
+Grafana) are in the Bruno collection `bruno/` (environment `local`); the
+queries for Grafana *Explore* are in [`docs/verification.md` §2](docs/verification.md).
 
 ## Appendix B - What is NOT to be committed
 
