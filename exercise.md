@@ -163,8 +163,8 @@ Bonus steps are optional but count for the grade if you deliver them.
   `[<traceId>-<spanId>]`. Alloy tails it and ships to Loki with labels
   `service="listings-api"` and `level` derived from the line.
 - **Query languages**: PromQL (metrics), **TraceQL** (traces), **LogQL** (logs).
-- Error JSON shape of the **API** is the same as TP1 — monitoring never changes
-  the API's response format.
+- Errors of the **API** are **problem details**, as in TP1 — monitoring never
+  changes the API's response format.
 - **Rebuild after every change to the TP1 repo** (code, `pom.xml`, or base
   compose env): `cd "$TP1_DIR" && docker compose up -d --build listings-api`.
   A new dependency or env var only applies to a recreated container.
@@ -556,8 +556,10 @@ flowchart TD
 
 2. **Log** the unexpected error at **ERROR** in TP1's catch-all handler
    (`@ExceptionHandler(Exception.class)` of `GlobalExceptionHandler`), with
-   the exception: `log.error("…", ex)`. The response (500, TP1 JSON) does not
-   change.
+   the exception: `log.error("…", ex)`. The response (500, a problem
+   detail) does not change. Since TP1, this handler only receives the
+   unexpected exceptions: the Spring MVC 4xx are mapped by the base class
+   `ResponseEntityExceptionHandler`, so an ERROR line is a real incident.
    → TP1 answers a 500 without writing anything: in Loki, the incident does
    not exist, and `level="ERROR"` never returns a line. An error nobody
    logged is invisible to the three pillars except the status code.
