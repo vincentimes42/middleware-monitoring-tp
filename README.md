@@ -18,9 +18,6 @@ What you are given vs what you build:
 | `exercise.md`, `docs/verification.md` | The **datasources**, one **dashboard**, the **alert rules** |
 | | The **TP1 instrumentation** (deps, code, log file) |
 
-The **reference solutions** are **not in this repo** — they live in
-`../../solutions/monitoring/` (supervisor use only).
-
 ## How the pieces fit (one shared network)
 
 Like the Keycloak TP, this is **two Docker Compose projects on ONE shared
@@ -162,8 +159,6 @@ monitoring/
 ├── README.md                 # this file
 └── exercise.md               # the statement (core 1-6 + bonus 7-8 + delivery 9)
 ```
-
-> **Solutions** (supervisor only, NOT shipped): `../../solutions/monitoring/`.
 
 ## Useful links
 

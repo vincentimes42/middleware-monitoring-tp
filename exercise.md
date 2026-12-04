@@ -886,8 +886,8 @@ sequenceDiagram
 
 ## Step 9 — Final Integration   DELIVERY
 
-**Outcome** — The whole stack boots cleanly from **your own configs** (no
-solution files present): all six services up (five healthy), TP1 on `8080`, traffic
+**Outcome** — The whole stack boots cleanly from **your own configs**: all
+six services up (five healthy), TP1 on `8080`, traffic
 yields **metrics in Prometheus, traces in Tempo, logs in Loki**, one dashboard
 shows the three pillars, and `ApiDown` has been shown **firing**. The
 evaluator can start the stack and **trust the output**.
@@ -897,10 +897,10 @@ proves it works from your committed configuration alone, and that you can
 follow one request through the three pillars.
 
 ### Final checks
-- [ ] `cd "$MON_DIR" && docker compose up -d` → **all six services up**, the five with a healthcheck **healthy** (`otel-collector` has none: its image has no shell); the stack boots from the **student-filled** configs (no solution files present)
+- [ ] `cd "$MON_DIR" && docker compose up -d` → **all six services up**, the five with a healthcheck **healthy** (`otel-collector` has none: its image has no shell); the stack boots from **your own** configs
 - [ ] `cd "$TP1_DIR" && mvn verify && docker compose up -d` → TP1 builds and runs on `8080`; generating traffic yields **metrics in Prometheus, traces in Tempo, logs in Loki**
 - [ ] **One** Grafana dashboard (in the UI, screenshot in the README) shows the three pillars; **three** alert rules in `prometheus/rules.yml` and **`ApiDown`** has been shown `firing`
-- [ ] Your **five config files** (`prometheus/prometheus.yml`, `prometheus/rules.yml`, `otel/collector-config.yaml`, `alloy/config.alloy`, `grafana/provisioning/datasources/datasources.yml`) are in **this** repo; the **reference solutions** are **not**
+- [ ] Your **five config files** (`prometheus/prometheus.yml`, `prometheus/rules.yml`, `otel/collector-config.yaml`, `alloy/config.alloy`, `grafana/provisioning/datasources/datasources.yml`) are committed in **this** repo
 - [ ] The team **README** documents: how to start the stack, the three pipelines, the ports, and one alert + one dashboard **screenshot**
 - [ ] **Oral** (10 min + 5 Q&A): walk **one slow request** from the Grafana panel → the Tempo trace → the Loki log, explaining which middleware produced each part
 
@@ -934,7 +934,5 @@ queries for Grafana *Explore* are in [`docs/verification.md` §2](docs/verificat
 
 ## Appendix B - What is NOT to be committed
 
-- The **reference solutions** (live in `../../solutions/monitoring/`, used by the
-  supervisor) must **not** be copied into this repo.
 - Log files: the app writes to the shared volume `middleware-logs` (see the
   base compose in `../springboot`) — do not copy the file into the repo.

@@ -149,7 +149,7 @@ With the database down, every request waits 30 s for a connection, then
 answers 500 (an unknown path is a 404, not a 5xx). `ApiSlow` fires too: the
 p95 is the 30 s wait. The load is 8 clients **in parallel** for 3 minutes,
 which the Bruno runner (one request at a time) cannot produce: this block
-uses `curl` (exception of the editorial rule).
+uses `curl`.
 
 ```bash
 (cd "$TP1_DIR" && docker compose stop listings-postgres)
