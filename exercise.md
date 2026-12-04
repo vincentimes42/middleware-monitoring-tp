@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a **follow-up** to the Spring Boot TP (TP1, `../springboot/`). We
+This is a **follow-up** to the Spring Boot TP (TP1, `../middleware-listings-tp/`). We
 reuse the **TP1 listings API** — unchanged domain — and wire it into a
 full **observability stack** so every request can be *measured*, *traced*,
 and *logged* across the three pillars of observability.
@@ -28,7 +28,7 @@ The specification describes **behaviors, contracts, and observable signals**
 **not** prescribe internal implementation beyond the required dependencies
 and configuration keys.
 
-> **Prerequisite: TP1 is done and green.** The TP1 API (`../springboot`)
+> **Prerequisite: TP1 is done and green.** The TP1 API (`../middleware-listings-tp`)
 > passes its core checklists (Steps 1·2·3·5·6·8: register, CRUD, ownership,
 > `?version=` V1/V2, metrics) and runs
 > on **port `8080`** (unchanged — the app is on `8080` for every TP, even
@@ -36,8 +36,8 @@ and configuration keys.
 > `8081` in that case). If TP1 is not at that state, finish it first. This TP
 > only adds *how we observe the API*, not new business behaviour.
 >
-> This is **one of four alternatives** for the second TP ([Keycloak](../keycloak/),
-> Monitoring, [IA](../IA/), [Messaging](../messaging/)). Do not run two TP2
+> This is **one of four alternatives** for the second TP ([Keycloak](../middleware-keycloak-tp/),
+> Monitoring, [IA](../middleware-ia-tp/), [Messaging](../middleware-messaging-tp/)). Do not run two TP2
 > stacks at the same time.
 
 ### How to read a step
@@ -79,7 +79,7 @@ Every step from 3 to 6 builds or reads one arrow of this picture.
 ```mermaid
 flowchart LR
     app["<b>listings-api :8080</b><br/><i>TP1 repo</i>"]
-    subgraph mon["this repo (monitoring/)"]
+    subgraph mon["this repo (middleware-monitoring-tp/)"]
         prom[("<b>Prometheus :9090</b><br/>prometheus.yml · Step 3<br/>rules.yml: alerts · Step 6b")]
         col["<b>OTel Collector :4318</b><br/>collector-config.yaml · Step 4"]
         tempo[("<b>Tempo :3200</b>")]
@@ -99,7 +99,7 @@ Dashed arrow: pulled by Prometheus; solid arrows: pushed. In the step
 diagrams, the highlighted boxes are the files or code you change in that step.
 
 The **TP1 app is a container on the shared `middleware` network** (base
-`../springboot/docker-compose.yml`), so it is reached by **container name**,
+`../middleware-listings-tp/docker-compose.yml`), so it is reached by **container name**,
 not `localhost`:
 
 - the app pushes OTLP over HTTP to `otel-collector:4318`;
@@ -199,11 +199,11 @@ on its own. Checking each one is up *before* wiring the app means that, later,
 
 ### Build it
 
-> **Pre-req** — the **TP1 base** (`../springboot`) is up on `8080`
+> **Pre-req** — the **TP1 base** (`../middleware-listings-tp`) is up on `8080`
 > (TP1's `docker compose up`). This step only starts **this repo's** stack
 > (the six `mon-*` services).
 
-1. **Start** the stack in this repo (`monitoring/`):
+1. **Start** the stack in this repo (`middleware-monitoring-tp/`):
    `cd "$MON_DIR" && docker compose up -d`.
    → The stack attaches to the `middleware` network created by TP1: if the
    TP1 base is not up, the network does not exist and the start fails.
@@ -335,7 +335,7 @@ flowchart LR
 
 ### Build it
 
-**A. In the TP1 repo (`../springboot`) — expose**
+**A. In the TP1 repo (`../middleware-listings-tp`) — expose**
 
 1. **Add** `io.micrometer:micrometer-registry-prometheus` to `pom.xml`
    (version-managed by Boot — no `<version>`).
@@ -362,7 +362,7 @@ flowchart LR
 > to `http_server_requests_active_seconds`, the requests in flight). After a
 > `POST /listings`, the page lists `listings_creations_total`.
 
-**B. In this repo (`monitoring/`) — scrape**
+**B. In this repo (`middleware-monitoring-tp/`) — scrape**
 
 4. **Add** the `listings-api` **scrape job** in `prometheus/prometheus.yml`
    (the skeleton already shows the exact keys, including the `service`
@@ -431,7 +431,7 @@ flowchart LR
 
 ### Build it
 
-**A. In the TP1 repo (`../springboot`) — produce spans**
+**A. In the TP1 repo (`../middleware-listings-tp`) — produce spans**
 
 1. **Add** the Spring Boot starter `spring-boot-starter-opentelemetry` to
    `pom.xml` (no `<version>`).
@@ -454,7 +454,7 @@ flowchart LR
    → The automatic HTTP span only says "POST /listings took 120 ms"; a
    business span isolates the part of the work you care about.
 
-**B. In this repo (`monitoring/`) — relay to Tempo**
+**B. In this repo (`middleware-monitoring-tp/`) — relay to Tempo**
 
 4. **Add** the `otlp/tempo` **exporter** in
    `otel/collector-config.yaml` (`endpoint: tempo:4317`, TLS disabled) and
@@ -466,7 +466,7 @@ flowchart LR
 > **Checkpoint** — after a `POST /listings`, Bruno, `Step 4 - Traces` /
 > `Tempo - traces of the service`: green (at least one trace).
 
-**C. In this repo (`monitoring/`) — read in Grafana**
+**C. In this repo (`middleware-monitoring-tp/`) — read in Grafana**
 
 5. **Add** the **Tempo** data source in
    `grafana/provisioning/datasources/datasources.yml`
@@ -540,7 +540,7 @@ flowchart TD
 
 ### Build it
 
-**A. In the TP1 repo (`../springboot`) — check the file**
+**A. In the TP1 repo (`../middleware-listings-tp`) — check the file**
 
 1. **Check** that the app writes `/listings-logs/listings.log`. The base
    compose already sets `LOGGING_FILE_NAME` and mounts the shared volume
@@ -573,7 +573,7 @@ flowchart TD
 > `docker compose start listings-postgres`; the request waits 30 s for a
 > connection, then answers 500).
 
-**B. In this repo (`monitoring/`) — ship and read**
+**B. In this repo (`middleware-monitoring-tp/`) — ship and read**
 
 3. **Add** the log pipeline in `alloy/config.alloy`: the three components of
    the diagram, in front of the provided `loki.write` (the skeleton shows the
@@ -886,8 +886,8 @@ sequenceDiagram
 
 ## Step 9 — Final Integration   DELIVERY
 
-**Outcome** — The whole stack boots cleanly from **your own configs** (no
-solution files present): all six services up (five healthy), TP1 on `8080`, traffic
+**Outcome** — The whole stack boots cleanly from **your own configs**: all
+six services up (five healthy), TP1 on `8080`, traffic
 yields **metrics in Prometheus, traces in Tempo, logs in Loki**, one dashboard
 shows the three pillars, and `ApiDown` has been shown **firing**. The
 evaluator can start the stack and **trust the output**.
@@ -897,10 +897,10 @@ proves it works from your committed configuration alone, and that you can
 follow one request through the three pillars.
 
 ### Final checks
-- [ ] `cd "$MON_DIR" && docker compose up -d` → **all six services up**, the five with a healthcheck **healthy** (`otel-collector` has none: its image has no shell); the stack boots from the **student-filled** configs (no solution files present)
+- [ ] `cd "$MON_DIR" && docker compose up -d` → **all six services up**, the five with a healthcheck **healthy** (`otel-collector` has none: its image has no shell); the stack boots from **your own** configs
 - [ ] `cd "$TP1_DIR" && mvn verify && docker compose up -d` → TP1 builds and runs on `8080`; generating traffic yields **metrics in Prometheus, traces in Tempo, logs in Loki**
 - [ ] **One** Grafana dashboard (in the UI, screenshot in the README) shows the three pillars; **three** alert rules in `prometheus/rules.yml` and **`ApiDown`** has been shown `firing`
-- [ ] Your **five config files** (`prometheus/prometheus.yml`, `prometheus/rules.yml`, `otel/collector-config.yaml`, `alloy/config.alloy`, `grafana/provisioning/datasources/datasources.yml`) are in **this** repo; the **reference solutions** are **not**
+- [ ] Your **five config files** (`prometheus/prometheus.yml`, `prometheus/rules.yml`, `otel/collector-config.yaml`, `alloy/config.alloy`, `grafana/provisioning/datasources/datasources.yml`) are committed in **this** repo
 - [ ] The team **README** documents: how to start the stack, the three pipelines, the ports, and one alert + one dashboard **screenshot**
 - [ ] **Oral** (10 min + 5 Q&A): walk **one slow request** from the Grafana panel → the Tempo trace → the Loki log, explaining which middleware produced each part
 
@@ -918,7 +918,7 @@ follow one request through the three pillars.
 
 | Item | Detail |
 |---|---|
-| Git repository (pair) | TP1 repo modified **+** this `monitoring/` folder with **your** pipeline configs |
+| Git repository (pair) | TP1 repo modified **+** this `middleware-monitoring-tp/` folder with **your** pipeline configs |
 | `docker compose up` | 6 services up (5 healthy, `otel-collector` has no healthcheck) from **student-filled** configs |
 | `mvn verify` (TP1) | builds; instrumentation wired |
 | Grafana | **One dashboard (in the UI; screenshot in README), 3 data sources (in `datasources.yml`), 3 alert rules in `rules.yml` (`ApiDown` demonstrably firing)** |
@@ -934,7 +934,5 @@ queries for Grafana *Explore* are in [`docs/verification.md` §2](docs/verificat
 
 ## Appendix B - What is NOT to be committed
 
-- The **reference solutions** (live in `../../solutions/monitoring/`, used by the
-  supervisor) must **not** be copied into this repo.
 - Log files: the app writes to the shared volume `middleware-logs` (see the
-  base compose in `../springboot`) — do not copy the file into the repo.
+  base compose in `../middleware-listings-tp`) — do not copy the file into the repo.

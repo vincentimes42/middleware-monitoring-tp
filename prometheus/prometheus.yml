@@ -5,7 +5,7 @@
 #  metrics in the TSDB, so you can build panels and alerts.
 #
 #  The app (TP1) runs on the SHARED `middleware` network (see
-#  ../springboot/docker-compose.yml) as the service/container `listings-api`,
+#  ../middleware-listings-tp/docker-compose.yml) as the service/container `listings-api`,
 #  listening on port 8080. From inside Prometheus it is reached by network
 #  name, so the scrape target is simply:
 #      listings-api:8080   -> http://listings-api:8080/actuator/prometheus
