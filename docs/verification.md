@@ -17,8 +17,8 @@ and starts that make an error or an alert happen.
 > (from the "Run" box of [`README.md`](../README.md)):
 >
 > ```bash
-> export TP1_DIR="/path/to/your/tps-1-repo"     # the Spring Boot app repo
-> export MON_DIR="/path/to/monitoring-repo"     # this monitoring repo
+> export TP1_DIR="/path/to/middleware-listings-tp"   # the Spring Boot app repo
+> export MON_DIR="/path/to/middleware-monitoring-tp" # this monitoring repo
 > ```
 
 ---

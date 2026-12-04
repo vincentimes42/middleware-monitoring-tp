@@ -6,7 +6,7 @@
 //
 //  The app (TP1) writes its log to the shared volume at
 //  /listings-logs/listings.log (LOGGING_FILE_NAME in
-//  ../springboot/docker-compose.yml); Alloy mounts that volume read-only.
+//  ../middleware-listings-tp/docker-compose.yml); Alloy mounts that volume read-only.
 //  Loki push API: http://loki:3100/loki/api/v1/push
 //
 //  An Alloy config is a set of COMPONENTS wired together:

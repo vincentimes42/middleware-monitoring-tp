@@ -1,6 +1,6 @@
 # =====================================================================
 #  TP Monitoring / Observability — attaches to the SHARED `middleware`
-#  network (base: ../springboot/docker-compose.yml, which runs
+#  network (base: ../middleware-listings-tp/docker-compose.yml, which runs
 #  listings-api + listings-postgres). This project adds the three
 #  pillars + their front-ends:
 #       - prometheus  host 9090   (metrics)   scrapes listings-api:8080
@@ -12,20 +12,20 @@
 #
 #  How it reaches the app (all over the `middleware` network):
 #    * Prometheus   -> scrape target `listings-api:8080` (see
-#      ../monitoring/prometheus/prometheus.yml).
+#      ../middleware-monitoring-tp/prometheus/prometheus.yml).
 #    * App -> Tempo  -> app pushes OTLP over HTTP to `otel-collector:4318`
 #      (OTEL_* env, see README "Run" §0). We relay to `tempo:4317` (gRPC).
 #    * App -> Loki   -> app writes /listings-logs/listings.log on the
 #      shared volume `middleware-logs`; Alloy tails that same volume.
 #    * Services find each other by `container_name`.
 #
-#  BEFORE YOU RUN: read "Run" in ../monitoring/README.md — it lists the
-#  small additions to make in ../springboot/docker-compose.yml (OTLP env
+#  BEFORE YOU RUN: read "Run" in ../middleware-monitoring-tp/README.md — it lists the
+#  small additions to make in ../middleware-listings-tp/docker-compose.yml (OTLP env
 #  + the shared log volume). The exact snippet is at the bottom of this file.
 #
 #  Run order:
-#      $ cd ../springboot && docker compose up -d    # API on 8080, writes log
-#      $ cd ../monitoring && docker compose up -d    # the observability stack
+#      $ cd ../middleware-listings-tp && docker compose up -d      # API on 8080, writes log
+#      $ cd ../middleware-monitoring-tp && docker compose up -d    # the observability stack
 #  Health (API) : curl -fsS http://localhost:8080/actuator/health
 #  Stack        : curl -fsS http://localhost:9090/-/healthy ; .../3100/ready
 # =====================================================================
@@ -180,7 +180,7 @@ services:
     networks: [middleware]
 
 # =====================================================================
-#  REQUIRED EDITS in ../springboot/docker-compose.yml  (see README "Run")
+#  REQUIRED EDITS in ../middleware-listings-tp/docker-compose.yml  (see README "Run")
 #
 #  In the `listings-api` service, add to `environment` (README "Run" §0):
 #      OTEL_SERVICE_NAME: "listings-api"
