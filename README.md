@@ -1,6 +1,6 @@
 # TP Monitoring / Observability
 
-Follow-up to the Spring Boot TP (TP1, `../springboot/`): we **reuse the
+Follow-up to the Spring Boot TP (TP1, `../middleware-listings-tp/`): we **reuse the
 TP1 listings API** and wire it into a **full observability stack** so every
 request can be *measured*, *traced*, and *logged* across the three pillars.
 
@@ -21,12 +21,12 @@ What you are given vs what you build:
 ## How the pieces fit (one shared network)
 
 Like the Keycloak TP, this is **two Docker Compose projects on ONE shared
-network** (`middleware`, created by the base in `../springboot/docker-compose.yml`):
+network** (`middleware`, created by the base in `../middleware-listings-tp/docker-compose.yml`):
 
 | Project | Folder | Services | Host ports |
 |---|---|---|---|
-| base | `../springboot` | `listings-api`, `listings-postgres` | API `8080`, pg `5435` |
-| this | `monitoring` | `prometheus`, `loki`, `tempo`, `otel-collector`, `alloy`, `grafana` | `9090/3100/3200/4317/4318/12345/3000` |
+| base | `../middleware-listings-tp` | `listings-api`, `listings-postgres` | API `8080`, pg `5435` |
+| this | `middleware-monitoring-tp` | `prometheus`, `loki`, `tempo`, `otel-collector`, `alloy`, `grafana` | `9090/3100/3200/4317/4318/12345/3000` |
 
 The app is on **8080** for this TP (and for every TP — even the Keycloak one,
 where Keycloak itself takes `8081`). Services discover each other by
@@ -40,7 +40,7 @@ where Keycloak itself takes `8081`). Services discover each other by
 
 ## Prerequisites
 
-- Linux or WSL2, Bash terminal ([details](../springboot/README.md#operating-system-and-shell)).
+- Linux or WSL2, Bash terminal ([details](../middleware-listings-tp/README.md#operating-system-and-shell)).
 - Docker + Docker Compose (`docker compose version`)
 - JDK 27 + Maven 3.9+ (already installed for TP1)
 - Ports free on the host: `3000` Grafana · `9090` Prometheus · `3100` Loki ·
@@ -58,11 +58,11 @@ where Keycloak itself takes `8081`). Services discover each other by
 > terminal so the commands below do not need hard-coded paths:
 >
 > ```bash
-> export TP1_DIR="/path/to/your/tps-1-repo"     # the Spring Boot app repo
-> export MON_DIR="/path/to/monitoring-repo"     # this monitoring repo
+> export TP1_DIR="/path/to/middleware-listings-tp"   # the Spring Boot app repo
+> export MON_DIR="/path/to/middleware-monitoring-tp" # this monitoring repo
 > ```
 
-### 0) Required base edit — `../springboot/docker-compose.yml`
+### 0) Required base edit — `../middleware-listings-tp/docker-compose.yml`
 
 So the app pushes traces to the collector, add to the `listings-api`
 service's `environment` (the `LOGGING_FILE_NAME` env and the `listings-logs`
@@ -115,7 +115,7 @@ you complete in Steps 3-6 (see `exercise.md`).
 
 ### 3) Instrument the API (TP1) — the real work
 
-The instrumentation is **code in TP1** (`../springboot`), not an agent:
+The instrumentation is **code in TP1** (`../middleware-listings-tp`), not an agent:
 
 - add `micrometer-registry-prometheus`, expose `/actuator/prometheus`, and
   turn on the HTTP latency histogram (Step 3);
@@ -125,7 +125,7 @@ The instrumentation is **code in TP1** (`../springboot`), not an agent:
   `/listings-logs/listings.log` (`LOGGING_FILE_NAME`), with the trace id in
   each line once tracing is on (Step 5).
 
-`docker compose up -d --build listings-api` (from `../springboot`) to pick up
+`docker compose up -d --build listings-api` (from `../middleware-listings-tp`) to pick up
 changes (a plain `restart` reruns the old image). Then generate traffic (`GET /listings`) — that is what the three
 pipelines observe.
 
@@ -139,7 +139,7 @@ cd "$TP1_DIR"    && docker compose down       # stop base (add -v to wipe DB)
 ## Tree
 
 ```
-monitoring/
+middleware-monitoring-tp/
 ├── .gitignore
 ├── docker-compose.yml       # 6 backend services, attached to the shared `middleware`
 ├── prometheus/
